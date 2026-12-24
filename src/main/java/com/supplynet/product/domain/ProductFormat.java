@@ -1,0 +1,27 @@
+package com.supplynet.product.domain;
+
+import com.supplynet.shared.domain.Code;
+import com.supplynet.shared.domain.InvalidDataException;
+
+/**
+ * One way a product is packed, such as a box of 6.
+ *
+ * @param baseUnits single units inside one of these: 1 for a bottle, 6 for a box of 6
+ * @param gtin      optional; each format of a product has its own
+ */
+public record ProductFormat(
+        Long id,
+        long productId,
+        Code code,
+        Packaging packaging,
+        int baseUnits,
+        Gtin gtin,
+        boolean active) {
+
+    public ProductFormat {
+        if (baseUnits < 1 || (packaging == Packaging.UNIT && baseUnits != 1)) {
+            throw new InvalidDataException("INVALID_BASE_UNITS",
+                    "A format holds at least one unit, and a UNIT holds exactly one");
+        }
+    }
+}

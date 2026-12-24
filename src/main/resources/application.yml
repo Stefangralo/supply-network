@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: supply-network
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/supplynet}
+    username: ${DB_USER:supplynet}
+    password: ${DB_PASSWORD:supplynet}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+server:
+  port: ${PORT:8080}

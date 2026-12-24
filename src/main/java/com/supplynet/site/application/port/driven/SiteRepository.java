@@ -1,0 +1,23 @@
+package com.supplynet.site.application.port.driven;
+
+import com.supplynet.shared.application.PageQuery;
+import com.supplynet.shared.application.PageResult;
+import com.supplynet.shared.domain.Code;
+import com.supplynet.site.domain.Site;
+import com.supplynet.site.domain.SiteType;
+import java.util.Optional;
+
+public interface SiteRepository {
+
+    /** Sorted by code. Null filters match everything. */
+    PageResult<Site> find(String text, SiteType type, Boolean active, PageQuery page);
+
+    Optional<Site> findById(long id);
+
+    boolean existsByCode(Code code);
+
+    /** Inserts when the id is null; otherwise updates. */
+    Site save(Site site);
+
+    void delete(long id);
+}
