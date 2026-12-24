@@ -8,6 +8,7 @@ import com.supplynet.shared.application.PageQuery;
 import com.supplynet.shared.application.PageResult;
 import com.supplynet.shared.domain.ConflictException;
 import com.supplynet.shared.domain.NotFoundException;
+import com.supplynet.shared.domain.Versions;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,15 +35,17 @@ class ProductService implements ManageProductsUseCase {
     @Override
     public Product create(ProductCommand command) {
         requireFreeSku(command);
-        return products.save(command.toProduct(null));
+        return products.save(command.toProduct(null, null));
     }
 
     @Override
     public Product update(long id, ProductCommand command) {
-        if (!get(id).sku().equals(command.sku())) {
+        Product current = get(id);
+        Versions.requireCurrent(command.version(), current.version());
+        if (!current.sku().equals(command.sku())) {
             requireFreeSku(command);
         }
-        return products.save(command.toProduct(id));
+        return products.save(command.toProduct(id, current.version()));
     }
 
     @Override

@@ -7,22 +7,24 @@ insert into product (sku, name, category, active, created_at, updated_at) values
     ('WATER-150',     'Mineral water 1.5 l', 'Drinks', true, now(), now())
 on conflict do nothing;
 
-insert into product_format (product_id, code, packaging, base_units, gtin, active, created_at, updated_at)
-select p.id, f.code, f.packaging, f.base_units, f.gtin, true, now(), now()
+insert into product_format (product_id, code, packaging, base_units, gtin,
+                            weight_grams, length_mm, width_mm, height_mm, active, created_at, updated_at)
+select p.id, f.code, f.packaging, f.base_units, f.gtin,
+       f.weight_grams, f.length_mm, f.width_mm, f.height_mm, true, now(), now()
 from (values
-    ('WINE-RED-75', 'BOTTLE', 'UNIT', 1, '09520000000011'),
-    ('WINE-RED-75', 'BOX6', 'BOX', 6, '19520000000018'),
-    ('WINE-RED-75', 'BOX12', 'BOX', 12, '29520000000015'),
-    ('WINE-RED-75', 'PALLET', 'PALLET', 600, '39520000000012'),
-    ('WINE-WHITE-75', 'BOX6', 'BOX', 6, '19520000000025'),
-    ('WINE-WHITE-75', 'PALLET', 'PALLET', 600, '39520000000029'),
-    ('OIL-OLIVE-1L', 'BOX15', 'BOX', 15, '19520000000032'),
-    ('OIL-OLIVE-1L', 'PALLET', 'PALLET', 720, '39520000000036'),
-    ('PASTA-500', 'BOX20', 'BOX', 20, '19520000000049'),
-    ('PASTA-500', 'PALLET', 'PALLET', 1440, '39520000000043'),
-    ('WATER-150', 'PACK6', 'BOX', 6, '19520000000056'),
-    ('WATER-150', 'PALLET', 'PALLET', 504, '39520000000050')
-) as f (sku, code, packaging, base_units, gtin)
+    ('WINE-RED-75', 'BOTTLE', 'UNIT', 1, '09520000000011', 1250, 75, 75, 300),
+    ('WINE-RED-75', 'BOX6', 'BOX', 6, '19520000000018', 7800, 240, 160, 310),
+    ('WINE-RED-75', 'BOX12', 'BOX', 12, '29520000000015', 15500, 320, 240, 310),
+    ('WINE-RED-75', 'PALLET', 'PALLET', 600, '39520000000012', 805000, 1200, 800, 1700),
+    ('WINE-WHITE-75', 'BOX6', 'BOX', 6, '19520000000025', 7700, 240, 160, 310),
+    ('WINE-WHITE-75', 'PALLET', 'PALLET', 600, '39520000000029', 795000, 1200, 800, 1700),
+    ('OIL-OLIVE-1L', 'BOX15', 'BOX', 15, '19520000000032', 14500, 400, 240, 280),
+    ('OIL-OLIVE-1L', 'PALLET', 'PALLET', 720, '39520000000036', 720000, 1200, 800, 1550),
+    ('PASTA-500', 'BOX20', 'BOX', 20, '19520000000049', 10500, 400, 300, 250),
+    ('PASTA-500', 'PALLET', 'PALLET', 1440, '39520000000043', 780000, 1200, 800, 1650),
+    ('WATER-150', 'PACK6', 'BOX', 6, '19520000000056', 9300, 270, 180, 320),
+    ('WATER-150', 'PALLET', 'PALLET', 504, '39520000000050', 810000, 1200, 800, 1450)
+) as f (sku, code, packaging, base_units, gtin, weight_grams, length_mm, width_mm, height_mm)
 join product p on p.sku = f.sku
 on conflict do nothing;
 

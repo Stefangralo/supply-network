@@ -12,7 +12,7 @@ class SupplierApiTest extends ApiTest {
         long id = create("/api/suppliers", supplier("SUP-1", "es"));
         get("/api/suppliers/" + id).andExpect(jsonPath("$.country").value("ES"));
 
-        put("/api/suppliers/" + id, supplier("SUP-1", "FR"))
+        put("/api/suppliers/" + id, version(0, supplier("SUP-1", "FR")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.country").value("FR"));
 
         delete("/api/suppliers/" + id).andExpect(status().isNoContent());

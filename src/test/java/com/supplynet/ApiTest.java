@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,11 +26,11 @@ abstract class ApiTest {
     private MockMvc mvc;
 
     @Autowired
-    private JdbcTemplate jdbc;
+    JdbcTemplate jdbc;
 
     @BeforeEach
     void emptyTables() {
-        jdbc.execute("truncate product, supplier, site restart identity cascade");
+        jdbc.execute("truncate product, product_format, supplier, site, revinfo restart identity cascade");
     }
 
     ResultActions get(String path) throws Exception {
@@ -42,6 +43,19 @@ abstract class ApiTest {
 
     ResultActions put(String path, String body) throws Exception {
         return mvc.perform(request(HttpMethod.PUT, path).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    ResultActions importCsv(String path, String csv) throws Exception {
+        return importCsv(path, csv.getBytes(StandardCharsets.UTF_8));
+    }
+
+    ResultActions importCsv(String path, byte[] csv) throws Exception {
+        return mvc.perform(request(HttpMethod.POST, path).contentType("text/csv").content(csv));
+    }
+
+    /** Adds the version that an update needs. */
+    static String version(long version, String body) {
+        return body.replaceFirst("\\{", "{\"version\": " + version + ", ");
     }
 
     ResultActions delete(String path) throws Exception {

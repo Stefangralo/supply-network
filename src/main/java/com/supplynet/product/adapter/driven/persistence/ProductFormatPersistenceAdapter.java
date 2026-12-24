@@ -4,8 +4,13 @@ import com.supplynet.product.application.port.driven.ProductFormatRepository;
 import com.supplynet.product.domain.Gtin;
 import com.supplynet.product.domain.ProductFormat;
 import com.supplynet.shared.domain.Code;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -44,7 +49,33 @@ class ProductFormatPersistenceAdapter implements ProductFormatRepository {
                 ? new ProductFormatEntity()
                 : jpa.findById(format.id()).orElseThrow();
         mapper.copy(format, entity);
-        return mapper.toDomain(jpa.save(entity));
+        return mapper.toDomain(jpa.saveAndFlush(entity));
+    }
+
+    @Override
+    public List<ProductFormat> findByProducts(Collection<Long> productIds) {
+        return jpa.findByProductIdIn(productIds).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<ProductFormat> findByGtins(Collection<Gtin> gtins) {
+        return jpa.findByGtinIn(gtins.stream().map(Gtin::value).toList()).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public void saveAll(List<ProductFormat> formats) {
+        Map<Long, ProductFormatEntity> stored = jpa
+                .findAllById(formats.stream().map(ProductFormat::id).filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(ProductFormatEntity::getId, Function.identity()));
+        jpa.saveAllAndFlush(formats.stream()
+                .map(format -> {
+                    ProductFormatEntity entity = format.id() == null
+                            ? new ProductFormatEntity()
+                            : stored.get(format.id());
+                    mapper.copy(format, entity);
+                    return entity;
+                })
+                .toList());
     }
 
     @Override

@@ -1,13 +1,17 @@
 package com.supplynet.site.adapter.driving.web;
 
 import com.supplynet.api.SitesApi;
+import com.supplynet.api.model.ImportReportDto;
 import com.supplynet.api.model.SiteDto;
 import com.supplynet.api.model.SiteInputDto;
 import com.supplynet.api.model.SitePageDto;
 import com.supplynet.api.model.SiteTypeDto;
+import com.supplynet.shared.adapter.driving.web.csv.ImportReportMapper;
 import com.supplynet.shared.application.PageQuery;
+import com.supplynet.site.application.port.driving.ImportSitesUseCase;
 import com.supplynet.site.application.port.driving.ManageSitesUseCase;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,7 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 class SiteController implements SitesApi {
 
     private final ManageSitesUseCase sites;
+    private final ImportSitesUseCase imports;
     private final SiteWebMapper mapper;
+    private final SiteCsvReader csv;
+    private final ImportReportMapper reports;
 
     @Override
     public ResponseEntity<SitePageDto> listSites(
@@ -45,5 +52,10 @@ class SiteController implements SitesApi {
     public ResponseEntity<Void> deleteSite(Long id) {
         sites.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<ImportReportDto> importSites(Resource body, Boolean dryRun) {
+        return ResponseEntity.ok(reports.toDto(imports.importAll(csv.read(body), dryRun)));
     }
 }

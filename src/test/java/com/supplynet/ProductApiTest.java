@@ -14,9 +14,10 @@ class ProductApiTest extends ApiTest {
         get("/api/products/" + id).andExpect(status().isOk()).andExpect(jsonPath("$.sku").value("WINE-RED"));
 
         put("/api/products/" + id, """
-                {"sku": "WINE-RED", "name": "Reserve", "active": false}""")
+                {"sku": "WINE-RED", "name": "Reserve", "active": false, "version": 0}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Reserve"))
+                .andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.active").value(false));
 
         delete("/api/products/" + id).andExpect(status().isNoContent());
@@ -31,7 +32,7 @@ class ProductApiTest extends ApiTest {
                 {"sku": "wine", "name": "Other", "active": true}""";
         post("/api/products", taken)
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DUPLICATE_CODE"));
-        put("/api/products/" + water, taken).andExpect(status().isConflict());
+        put("/api/products/" + water, version(0, taken)).andExpect(status().isConflict());
     }
 
     @Test
@@ -57,7 +58,8 @@ class ProductApiTest extends ApiTest {
         long id = create(formats(wine), format("BOTTLE", "UNIT", 1, "4006381333931"));
         get(formats(wine) + "/" + id).andExpect(jsonPath("$.gtin").value("04006381333931"));
 
-        put(formats(wine) + "/" + id, format("BOTTLE", "UNIT", 1, "4006381333931")).andExpect(status().isOk());
+        put(formats(wine) + "/" + id, version(0, format("BOTTLE", "UNIT", 1, "4006381333931")))
+                .andExpect(status().isOk());
         post(formats(wine), format("BOX6", "BOX", 6, "04006381333931"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DUPLICATE_GTIN"));
         post(formats(wine), format("BOX6", "BOX", 6, "4006381333932"))
@@ -72,6 +74,24 @@ class ProductApiTest extends ApiTest {
                 .andExpect(jsonPath("$.violations[*].field").value(contains("baseUnits")));
         post(formats(wine), format("BOTTLE", "UNIT", 6, null))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_BASE_UNITS"));
+    }
+
+    @Test
+    void formatKeepsWeightAndDimensions() throws Exception {
+        long wine = createProduct("WINE");
+        String box = """
+                {"code": "BOX6", "packaging": "BOX", "baseUnits": 6, "active": true, "weightGrams": 7800,
+                 "dimensions": {"lengthMm": 240, "widthMm": 160, "heightMm": 310}}""";
+        long id = create(formats(wine), box);
+        get(formats(wine) + "/" + id)
+                .andExpect(jsonPath("$.weightGrams").value(7800))
+                .andExpect(jsonPath("$.dimensions.heightMm").value(310));
+
+        put(formats(wine) + "/" + id, version(0, format("BOX6", "BOX", 6, null)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.dimensions").doesNotExist());
+        post(formats(wine), box.replace("BOX6", "OTHER").replace(", \"heightMm\": 310", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations[*].field").value(contains("dimensions.heightMm")));
     }
 
     private long createProduct(String sku) throws Exception {

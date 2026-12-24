@@ -7,7 +7,13 @@ import com.supplynet.shared.domain.Code;
 import com.supplynet.site.application.port.driven.SiteRepository;
 import com.supplynet.site.domain.Site;
 import com.supplynet.site.domain.SiteType;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
@@ -41,7 +47,26 @@ class SitePersistenceAdapter implements SiteRepository {
     public Site save(Site site) {
         SiteEntity entity = site.id() == null ? new SiteEntity() : jpa.findById(site.id()).orElseThrow();
         mapper.copy(site, entity);
-        return mapper.toDomain(jpa.save(entity));
+        return mapper.toDomain(jpa.saveAndFlush(entity));
+    }
+
+    @Override
+    public List<Site> findByCodes(Collection<Code> codes) {
+        return jpa.findByCodeIn(codes.stream().map(Code::value).toList()).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public void saveAll(List<Site> sites) {
+        Map<Long, SiteEntity> stored = jpa
+                .findAllById(sites.stream().map(Site::id).filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(SiteEntity::getId, Function.identity()));
+        jpa.saveAllAndFlush(sites.stream()
+                .map(site -> {
+                    SiteEntity entity = site.id() == null ? new SiteEntity() : stored.get(site.id());
+                    mapper.copy(site, entity);
+                    return entity;
+                })
+                .toList());
     }
 
     @Override

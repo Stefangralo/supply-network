@@ -11,7 +11,7 @@ class SiteApiTest extends ApiTest {
     @Test
     void lifecycle() throws Exception {
         long id = create("/api/sites", site("ST-1", "STORE", "Europe/Madrid"));
-        put("/api/sites/" + id, site("ST-1", "REGIONAL_WAREHOUSE", "Atlantic/Canary"))
+        put("/api/sites/" + id, version(0, site("ST-1", "REGIONAL_WAREHOUSE", "Atlantic/Canary")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("REGIONAL_WAREHOUSE"))
                 .andExpect(jsonPath("$.timezone").value("Atlantic/Canary"));

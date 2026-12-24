@@ -52,6 +52,36 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "409":
           $ref: "#/components/responses/Conflict"
+  /api/products/import:
+    post:
+      operationId: importProducts
+      tags: [Products]
+      summary: Create or update many from a CSV file
+      description: |
+        Columns, in any order: sku, name, category, active.
+
+        All of them must be there; optional values can be empty. UTF-8, separated by commas or semicolons,
+        up to 10,000 rows. Records are matched by sku. If a row is wrong, nothing is saved.
+      parameters:
+        - $ref: "#/components/parameters/DryRun"
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: What was done, or the errors that prevented it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /api/products/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -194,6 +224,36 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /api/product-formats/import:
+    post:
+      operationId: importProductFormats
+      tags: [ProductFormats]
+      summary: Create or update many from a CSV file
+      description: |
+        Columns, in any order: sku, code, packaging, baseUnits, gtin, weightGrams, lengthMm, widthMm, heightMm, active.
+
+        All of them must be there; optional values can be empty. UTF-8, separated by commas or semicolons,
+        up to 10,000 rows. Records are matched by sku and code. If a row is wrong, nothing is saved.
+      parameters:
+        - $ref: "#/components/parameters/DryRun"
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: What was done, or the errors that prevented it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /api/suppliers:
     get:
       operationId: listSuppliers
@@ -230,6 +290,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Supplier"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/suppliers/import:
+    post:
+      operationId: importSuppliers
+      tags: [Suppliers]
+      summary: Create or update many from a CSV file
+      description: |
+        Columns, in any order: code, name, country, email, active.
+
+        All of them must be there; optional values can be empty. UTF-8, separated by commas or semicolons,
+        up to 10,000 rows. Records are matched by code. If a row is wrong, nothing is saved.
+      parameters:
+        - $ref: "#/components/parameters/DryRun"
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: What was done, or the errors that prevented it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportReport"
         "400":
           $ref: "#/components/responses/BadRequest"
         "409":
@@ -321,6 +411,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Site"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/sites/import:
+    post:
+      operationId: importSites
+      tags: [Sites]
+      summary: Create or update many from a CSV file
+      description: |
+        Columns, in any order: code, name, type, city, country, timezone, active.
+
+        All of them must be there; optional values can be empty. UTF-8, separated by commas or semicolons,
+        up to 10,000 rows. Records are matched by code. If a row is wrong, nothing is saved.
+      parameters:
+        - $ref: "#/components/parameters/DryRun"
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: What was done, or the errors that prevented it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportReport"
         "400":
           $ref: "#/components/responses/BadRequest"
         "409":
@@ -425,6 +545,13 @@ components:
         minimum: 1
         maximum: 200
         default: 50
+    DryRun:
+      name: dryRun
+      in: query
+      description: Check the file without saving anything.
+      schema:
+        type: boolean
+        default: false
   responses:
     BadRequest:
       description: The data is not valid
@@ -461,13 +588,21 @@ components:
           maxLength: 80
         active:
           type: boolean
+        version:
+          type: integer
+          format: int64
+          description: Required to update, with the value that was read. Not used to create.
     Product:
       type: object
-      required: [id, sku, name, active]
+      required: [id, version, sku, name, active]
       properties:
         id:
           type: integer
           format: int64
+        version:
+          type: integer
+          format: int64
+          description: Goes up with every change.
         sku:
           type: string
           description: The company's own code. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
@@ -513,15 +648,30 @@ components:
           type: string
           description: GS1 barcode number with 8, 12, 13 or 14 digits. Stored with 14, padded with zeros.
           example: "09520000000011"
+        weightGrams:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Gross weight, packaging included.
+        dimensions:
+          $ref: "#/components/schemas/Dimensions"
         active:
           type: boolean
+        version:
+          type: integer
+          format: int64
+          description: Required to update, with the value that was read. Not used to create.
     ProductFormat:
       type: object
-      required: [id, productId, code, packaging, baseUnits, active]
+      required: [id, version, productId, code, packaging, baseUnits, active]
       properties:
         id:
           type: integer
           format: int64
+        version:
+          type: integer
+          format: int64
+          description: Goes up with every change.
         productId:
           type: integer
           format: int64
@@ -538,6 +688,12 @@ components:
           type: string
           description: GS1 barcode number with 8, 12, 13 or 14 digits. Stored with 14, padded with zeros.
           example: "09520000000011"
+        weightGrams:
+          type: integer
+          format: int32
+          description: Gross weight, packaging included.
+        dimensions:
+          $ref: "#/components/schemas/Dimensions"
         active:
           type: boolean
     SupplierInput:
@@ -561,13 +717,21 @@ components:
           maxLength: 200
         active:
           type: boolean
+        version:
+          type: integer
+          format: int64
+          description: Required to update, with the value that was read. Not used to create.
     Supplier:
       type: object
-      required: [id, code, name, country, active]
+      required: [id, version, code, name, country, active]
       properties:
         id:
           type: integer
           format: int64
+        version:
+          type: integer
+          format: int64
+          description: Goes up with every change.
         code:
           type: string
           description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
@@ -627,13 +791,21 @@ components:
           example: Europe/Madrid
         active:
           type: boolean
+        version:
+          type: integer
+          format: int64
+          description: Required to update, with the value that was read. Not used to create.
     Site:
       type: object
-      required: [id, code, name, type, city, country, timezone, active]
+      required: [id, version, code, name, type, city, country, timezone, active]
       properties:
         id:
           type: integer
           format: int64
+        version:
+          type: integer
+          format: int64
+          description: Goes up with every change.
         code:
           type: string
           description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
@@ -677,6 +849,59 @@ components:
     SiteType:
       type: string
       enum: [CENTRAL_WAREHOUSE, REGIONAL_WAREHOUSE, STORE]
+    Dimensions:
+      type: object
+      description: Outer measurements in millimetres.
+      required: [lengthMm, widthMm, heightMm]
+      properties:
+        lengthMm:
+          type: integer
+          format: int32
+          minimum: 1
+        widthMm:
+          type: integer
+          format: int32
+          minimum: 1
+        heightMm:
+          type: integer
+          format: int32
+          minimum: 1
+    ImportReport:
+      type: object
+      description: With errors nothing is saved, and the counts say what the correct rows would have done.
+      required: [applied, created, updated, unchanged, errors]
+      properties:
+        applied:
+          type: boolean
+          description: False in a dry run or when there are errors.
+        created:
+          type: integer
+          format: int32
+        updated:
+          type: integer
+          format: int32
+        unchanged:
+          type: integer
+          format: int32
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/RowError"
+    RowError:
+      type: object
+      required: [line, code, message]
+      properties:
+        line:
+          type: integer
+          format: int32
+          description: Line of the file. The header is line 1.
+        field:
+          type: string
+          description: Column with the problem. Missing when it is about the whole row.
+        code:
+          type: string
+        message:
+          type: string
     Problem:
       type: object
       required: [status]

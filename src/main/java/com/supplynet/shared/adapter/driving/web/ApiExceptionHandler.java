@@ -8,6 +8,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -39,6 +40,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail invalid(InvalidDataException e) {
         return problem(HttpStatus.BAD_REQUEST, e);
+    }
+
+    /** Two requests read the same version and saved it at the same moment. */
+    @ExceptionHandler
+    ProblemDetail simultaneousChange(OptimisticLockingFailureException e) {
+        return problem(HttpStatus.CONFLICT, "STALE_VERSION", "Someone else has just changed it");
     }
 
     /** Two simultaneous requests can both pass the checks in the services; the database stops the second. */

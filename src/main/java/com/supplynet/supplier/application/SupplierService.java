@@ -4,6 +4,7 @@ import com.supplynet.shared.application.PageQuery;
 import com.supplynet.shared.application.PageResult;
 import com.supplynet.shared.domain.ConflictException;
 import com.supplynet.shared.domain.NotFoundException;
+import com.supplynet.shared.domain.Versions;
 import com.supplynet.supplier.application.port.driven.SupplierRepository;
 import com.supplynet.supplier.application.port.driving.ManageSuppliersUseCase;
 import com.supplynet.supplier.application.port.driving.SupplierCommand;
@@ -34,15 +35,17 @@ class SupplierService implements ManageSuppliersUseCase {
     @Override
     public Supplier create(SupplierCommand command) {
         requireFreeCode(command);
-        return suppliers.save(command.toSupplier(null));
+        return suppliers.save(command.toSupplier(null, null));
     }
 
     @Override
     public Supplier update(long id, SupplierCommand command) {
-        if (!get(id).code().equals(command.code())) {
+        Supplier current = get(id);
+        Versions.requireCurrent(command.version(), current.version());
+        if (!current.code().equals(command.code())) {
             requireFreeCode(command);
         }
-        return suppliers.save(command.toSupplier(id));
+        return suppliers.save(command.toSupplier(id, current.version()));
     }
 
     @Override

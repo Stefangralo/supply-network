@@ -9,6 +9,7 @@ import com.supplynet.product.domain.ProductFormat;
 import com.supplynet.shared.domain.Code;
 import com.supplynet.shared.domain.ConflictException;
 import com.supplynet.shared.domain.NotFoundException;
+import com.supplynet.shared.domain.Versions;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -40,19 +41,20 @@ class ProductFormatService implements ManageProductFormatsUseCase {
         requireProduct(productId);
         requireFreeCode(productId, command.code());
         requireFreeGtin(command.gtin());
-        return formats.save(command.toProductFormat(null, productId));
+        return formats.save(command.toProductFormat(null, null, productId));
     }
 
     @Override
     public ProductFormat update(long productId, long id, ProductFormatCommand command) {
         ProductFormat current = get(productId, id);
+        Versions.requireCurrent(command.version(), current.version());
         if (!command.code().equals(current.code())) {
             requireFreeCode(productId, command.code());
         }
         if (command.gtin() != null && !command.gtin().equals(current.gtin())) {
             requireFreeGtin(command.gtin());
         }
-        return formats.save(command.toProductFormat(id, productId));
+        return formats.save(command.toProductFormat(id, current.version(), productId));
     }
 
     @Override

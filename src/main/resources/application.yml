@@ -11,6 +11,8 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+      # Keep the last values of a deleted row in its history.
+      org.hibernate.envers.store_data_at_delete: true
   jackson:
     # Optional fields without a value are left out.
     default-property-inclusion: non_null

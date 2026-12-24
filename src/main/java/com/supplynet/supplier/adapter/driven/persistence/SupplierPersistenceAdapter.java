@@ -6,7 +6,13 @@ import com.supplynet.shared.application.PageResult;
 import com.supplynet.shared.domain.Code;
 import com.supplynet.supplier.application.port.driven.SupplierRepository;
 import com.supplynet.supplier.domain.Supplier;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
@@ -41,7 +47,26 @@ class SupplierPersistenceAdapter implements SupplierRepository {
                 ? new SupplierEntity()
                 : jpa.findById(supplier.id()).orElseThrow();
         mapper.copy(supplier, entity);
-        return mapper.toDomain(jpa.save(entity));
+        return mapper.toDomain(jpa.saveAndFlush(entity));
+    }
+
+    @Override
+    public List<Supplier> findByCodes(Collection<Code> codes) {
+        return jpa.findByCodeIn(codes.stream().map(Code::value).toList()).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public void saveAll(List<Supplier> suppliers) {
+        Map<Long, SupplierEntity> stored = jpa
+                .findAllById(suppliers.stream().map(Supplier::id).filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(SupplierEntity::getId, Function.identity()));
+        jpa.saveAllAndFlush(suppliers.stream()
+                .map(supplier -> {
+                    SupplierEntity entity = supplier.id() == null ? new SupplierEntity() : stored.get(supplier.id());
+                    mapper.copy(supplier, entity);
+                    return entity;
+                })
+                .toList());
     }
 
     @Override

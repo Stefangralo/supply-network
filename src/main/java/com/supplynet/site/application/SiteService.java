@@ -4,6 +4,7 @@ import com.supplynet.shared.application.PageQuery;
 import com.supplynet.shared.application.PageResult;
 import com.supplynet.shared.domain.ConflictException;
 import com.supplynet.shared.domain.NotFoundException;
+import com.supplynet.shared.domain.Versions;
 import com.supplynet.site.application.port.driven.SiteRepository;
 import com.supplynet.site.application.port.driving.ManageSitesUseCase;
 import com.supplynet.site.application.port.driving.SiteCommand;
@@ -35,15 +36,17 @@ class SiteService implements ManageSitesUseCase {
     @Override
     public Site create(SiteCommand command) {
         requireFreeCode(command);
-        return sites.save(command.toSite(null));
+        return sites.save(command.toSite(null, null));
     }
 
     @Override
     public Site update(long id, SiteCommand command) {
-        if (!get(id).code().equals(command.code())) {
+        Site current = get(id);
+        Versions.requireCurrent(command.version(), current.version());
+        if (!current.code().equals(command.code())) {
             requireFreeCode(command);
         }
-        return sites.save(command.toSite(id));
+        return sites.save(command.toSite(id, current.version()));
     }
 
     @Override

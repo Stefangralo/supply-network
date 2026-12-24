@@ -11,16 +11,29 @@ The contract is [`api/openapi.yaml`](api/openapi.yaml). The build generates the 
 | Resource | Path | Notes |
 |---|---|---|
 | Products | `/api/products` | Identified by SKU, the company's own code |
-| Product formats | `/api/products/{id}/formats` | Unit, box or pallet, how many single units it holds, and its GTIN (barcode) |
+| Product formats | `/api/products/{id}/formats` | Unit, box or pallet, how many single units it holds, its GTIN (barcode), weight and measurements |
 | Suppliers | `/api/suppliers` | |
 | Sites | `/api/sites` | Central warehouses, regional warehouses and stores, each with its time zone |
 
 Every resource has list, get, `POST`, `PUT` (replaces everything) and `DELETE`. Lists, except formats, take `q` (text), `active`, `page` and `size`; sites also take `type`.
 
+- Records have a `version`. A `PUT` must send the one it read; if someone changed the record in between, the answer is 409 `STALE_VERSION`.
 - Codes and SKUs are stored in upper case.
 - GTIN-8, 12 and 13 are accepted and stored with 14 digits, padded with zeros.
 - Errors are `application/problem+json` with a stable `code`, such as `DUPLICATE_CODE`.
 - There is no authentication.
+
+### CSV import
+
+`POST /api/products/import`, `/api/product-formats/import`, `/api/suppliers/import` and `/api/sites/import` create or update many records at once. If a row is wrong nothing is saved, and the answer lists every error with its line. `?dryRun=true` only checks the file. The contract lists the columns.
+
+```bash
+curl -H 'Content-Type: text/csv' --data-binary @products.csv 'localhost:8080/api/products/import?dryRun=true'
+```
+
+### Change history
+
+Hibernate Envers keeps every version of each record in the `*_aud` tables, with the date in `revinfo`. It is not in the API, and rows loaded with SQL, like the sample data, have no history until they change.
 
 ## Running it
 
