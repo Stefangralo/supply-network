@@ -63,6 +63,25 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .toList());
     }
 
+    @ExceptionHandler
+    ProblemDetail unexpected(Exception e) {
+        logger.error("Unexpected error", e);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Something went wrong");
+    }
+
+    /** Errors that Spring detects by itself, such as broken JSON or an unknown path, also need a code. */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(
+            Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (body instanceof ProblemDetail problem
+                && (problem.getProperties() == null || !problem.getProperties().containsKey("code"))) {
+            HttpStatus known = HttpStatus.resolve(status.value());
+            problem.setProperty("code",
+                    known == null || known == HttpStatus.BAD_REQUEST ? "INVALID_REQUEST" : known.name());
+        }
+        return super.createResponseEntity(body, headers, status, request);
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {

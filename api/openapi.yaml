@@ -535,6 +535,7 @@ components:
         type: integer
         format: int32
         minimum: 0
+        maximum: 1000000
         default: 0
     Size:
       name: size
@@ -904,7 +905,7 @@ components:
           type: string
     Problem:
       type: object
-      required: [status]
+      required: [status, code]
       properties:
         type:
           type: string

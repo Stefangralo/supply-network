@@ -40,6 +40,21 @@ class SiteApiTest extends ApiTest {
     }
 
     @Test
+    void everyErrorHasACode() throws Exception {
+        get("/api/sites?page=2147483647")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_FIELDS"));
+        get("/api/sites?page=1000000&size=200").andExpect(status().isOk());
+        get("/api/sites/abc")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+        post("/api/sites", "{broken")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+        get("/api/nothing").andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        delete("/api/sites")
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+    }
+
+    @Test
     void timeZoneMustBeARegion() throws Exception {
         for (String timezone : new String[] {"Europe/Nowhere", "+02:00"}) {
             post("/api/sites", site("ST-1", "STORE", timezone))
