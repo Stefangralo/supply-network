@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Function;
+import lombok.experimental.UtilityClass;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -13,17 +14,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 /** Building blocks for lists. A filter without a value matches everything. */
-public final class Queries {
+@UtilityClass
+public class Queries {
 
-    private Queries() {
-    }
-
-    public static <E> Specification<E> equal(String attribute, Object value) {
+    public <E> Specification<E> equal(String attribute, Object value) {
         return (root, query, cb) -> value == null ? cb.conjunction() : cb.equal(root.get(attribute), value);
     }
 
     /** Case-insensitive "contains" on any of the attributes. */
-    public static <E> Specification<E> contains(String text, String... attributes) {
+    public <E> Specification<E> contains(String text, String... attributes) {
         return (root, query, cb) -> {
             if (text == null || text.isBlank()) {
                 return cb.conjunction();
@@ -35,16 +34,16 @@ public final class Queries {
         };
     }
 
-    public static Pageable pageable(PageQuery page, String sortAttribute) {
+    public Pageable pageable(PageQuery page, String sortAttribute) {
         return PageRequest.of(page.page(), page.size(), Sort.by(sortAttribute));
     }
 
-    public static <E, T> PageResult<T> result(Page<E> page, Function<E, T> mapper) {
+    public <E, T> PageResult<T> result(Page<E> page, Function<E, T> mapper) {
         return new PageResult<>(page.getContent().stream().map(mapper).toList(),
                 page.getNumber(), page.getSize(), page.getTotalElements());
     }
 
-    private static String escape(String text) {
+    private String escape(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

@@ -4,6 +4,8 @@ import com.supplynet.shared.domain.ConflictException;
 import com.supplynet.shared.domain.DomainException;
 import com.supplynet.shared.domain.InvalidDataException;
 import com.supplynet.shared.domain.NotFoundException;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -46,19 +48,40 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "DATA_CONFLICT", "The change conflicts with existing data");
     }
 
+    /** Query parameters outside the limits in the contract. */
+    @ExceptionHandler
+    ProblemDetail invalidParameters(ConstraintViolationException e) {
+        return invalidFields(e.getConstraintViolations().stream()
+                .map(violation -> new Violation(lastNode(violation.getPropertyPath()), violation.getMessage()))
+                .toList());
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "INVALID_FIELDS", "Some fields are not valid");
-        List<Violation> violations = e.getFieldErrors().stream()
+        ProblemDetail problem = invalidFields(e.getFieldErrors().stream()
                 .map(error -> new Violation(error.getField(), error.getDefaultMessage()))
-                .toList();
-        problem.setProperty("violations", violations);
+                .toList());
         return handleExceptionInternal(e, problem, headers, status, request);
     }
 
+    private static ProblemDetail invalidFields(List<Violation> violations) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "INVALID_FIELDS", "Some fields are not valid");
+        problem.setProperty("violations", violations);
+        return problem;
+    }
+
+    /** The path is "method.parameter"; clients only know the parameter. */
+    private static String lastNode(Path path) {
+        String name = null;
+        for (Path.Node node : path) {
+            name = node.getName();
+        }
+        return name;
+    }
+
     private static ProblemDetail problem(HttpStatus status, DomainException e) {
-        return problem(status, e.code(), e.getMessage());
+        return problem(status, e.getCode(), e.getMessage());
     }
 
     private static ProblemDetail problem(HttpStatus status, String code, String detail) {

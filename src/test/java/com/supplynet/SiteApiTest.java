@@ -32,7 +32,10 @@ class SiteApiTest extends ApiTest {
         get("/api/sites?size=2&page=1")
                 .andExpect(jsonPath("$.items[*].code").value(contains("ST-2")))
                 .andExpect(jsonPath("$.total").value(3));
-        get("/api/sites?size=0").andExpect(status().isBadRequest());
+        get("/api/sites?size=0")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_FIELDS"))
+                .andExpect(jsonPath("$.violations[*].field").value(contains("size")));
         get("/api/sites?type=MOON").andExpect(status().isBadRequest());
     }
 

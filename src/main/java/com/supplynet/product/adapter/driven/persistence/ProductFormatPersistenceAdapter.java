@@ -14,17 +14,18 @@ import org.springframework.stereotype.Repository;
 class ProductFormatPersistenceAdapter implements ProductFormatRepository {
 
     private final ProductFormatJpaRepository jpa;
+    private final ProductFormatEntityMapper mapper;
 
     @Override
     public List<ProductFormat> findByProduct(long productId) {
         return jpa.findByProductIdOrderByBaseUnitsAscCodeAsc(productId).stream()
-                .map(ProductFormatPersistenceAdapter::toDomain)
+                .map(mapper::toDomain)
                 .toList();
     }
 
     @Override
     public Optional<ProductFormat> findById(long productId, long id) {
-        return jpa.findByIdAndProductId(id, productId).map(ProductFormatPersistenceAdapter::toDomain);
+        return jpa.findByIdAndProductId(id, productId).map(mapper::toDomain);
     }
 
     @Override
@@ -42,28 +43,12 @@ class ProductFormatPersistenceAdapter implements ProductFormatRepository {
         ProductFormatEntity entity = format.id() == null
                 ? new ProductFormatEntity()
                 : jpa.findById(format.id()).orElseThrow();
-        entity.setProductId(format.productId());
-        entity.setCode(format.code().value());
-        entity.setPackaging(format.packaging());
-        entity.setBaseUnits(format.baseUnits());
-        entity.setGtin(format.gtin() == null ? null : format.gtin().value());
-        entity.setActive(format.active());
-        return toDomain(jpa.save(entity));
+        mapper.copy(format, entity);
+        return mapper.toDomain(jpa.save(entity));
     }
 
     @Override
     public void delete(long id) {
         jpa.deleteById(id);
-    }
-
-    private static ProductFormat toDomain(ProductFormatEntity entity) {
-        return new ProductFormat(
-                entity.getId(),
-                entity.getProductId(),
-                new Code(entity.getCode()),
-                entity.getPackaging(),
-                entity.getBaseUnits(),
-                entity.getGtin() == null ? null : new Gtin(entity.getGtin()),
-                entity.isActive());
     }
 }

@@ -25,6 +25,8 @@ class SupplierApiTest extends ApiTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("UNKNOWN_COUNTRY"));
         post("/api/suppliers", supplier("with spaces", "ES"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_CODE"));
+        post("/api/suppliers", supplier("SUP-1", "ES").replace("Vineyards", "  "))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.violations[0].field").value("name"));
         post("/api/suppliers", "{}")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_FIELDS"));
     }

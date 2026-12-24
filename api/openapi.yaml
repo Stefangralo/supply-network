@@ -1,0 +1,710 @@
+openapi: 3.0.3
+info:
+  title: Supply Network API
+  version: 0.1.0
+  description: Master data of a supply network.
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit
+tags:
+  - name: Products
+  - name: ProductFormats
+  - name: Suppliers
+  - name: Sites
+paths:
+  /api/products:
+    get:
+      operationId: listProducts
+      tags: [Products]
+      summary: List products
+      parameters:
+        - $ref: "#/components/parameters/Text"
+        - $ref: "#/components/parameters/Active"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      operationId: createProduct
+      tags: [Products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/products/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getProduct
+      tags: [Products]
+      summary: Get a product
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: updateProduct
+      tags: [Products]
+      summary: Replace a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteProduct
+      tags: [Products]
+      summary: Delete a product
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/products/{productId}/formats:
+    parameters:
+      - $ref: "#/components/parameters/ProductId"
+    get:
+      operationId: listProductFormats
+      tags: [ProductFormats]
+      summary: List the formats of a product, smallest first
+      responses:
+        "200":
+          description: All its formats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductFormat"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: createProductFormat
+      tags: [ProductFormats]
+      summary: Create a format
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductFormatInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductFormat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/products/{productId}/formats/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ProductId"
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getProductFormat
+      tags: [ProductFormats]
+      summary: Get a format
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductFormat"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: updateProductFormat
+      tags: [ProductFormats]
+      summary: Replace a format
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductFormatInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductFormat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteProductFormat
+      tags: [ProductFormats]
+      summary: Delete a format
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [Suppliers]
+      summary: List suppliers
+      parameters:
+        - $ref: "#/components/parameters/Text"
+        - $ref: "#/components/parameters/Active"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      operationId: createSupplier
+      tags: [Suppliers]
+      summary: Create a supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/suppliers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getSupplier
+      tags: [Suppliers]
+      summary: Get a supplier
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: updateSupplier
+      tags: [Suppliers]
+      summary: Replace a supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteSupplier
+      tags: [Suppliers]
+      summary: Delete a supplier
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/sites:
+    get:
+      operationId: listSites
+      tags: [Sites]
+      summary: List sites
+      parameters:
+        - $ref: "#/components/parameters/Text"
+        - $ref: "#/components/parameters/SiteType"
+        - $ref: "#/components/parameters/Active"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SitePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      operationId: createSite
+      tags: [Sites]
+      summary: Create a site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Site"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/sites/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getSite
+      tags: [Sites]
+      summary: Get a site
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Site"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: updateSite
+      tags: [Sites]
+      summary: Replace a site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Site"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteSite
+      tags: [Sites]
+      summary: Delete a site
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    Text:
+      name: q
+      in: query
+      description: Text to look for in codes and names, ignoring case.
+      schema:
+        type: string
+    Active:
+      name: active
+      in: query
+      schema:
+        type: boolean
+    SiteType:
+      name: type
+      in: query
+      schema:
+        $ref: "#/components/schemas/SiteType"
+    Page:
+      name: page
+      in: query
+      description: Starts at 0.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    BadRequest:
+      description: The data is not valid
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: It does not exist
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: Existing data does not allow it
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    ProductInput:
+      type: object
+      required: [sku, name, active]
+      properties:
+        sku:
+          type: string
+          description: The company's own code. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+          maxLength: 200
+          pattern: '^.*\S.*$'
+        category:
+          type: string
+          maxLength: 80
+        active:
+          type: boolean
+    Product:
+      type: object
+      required: [id, sku, name, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        sku:
+          type: string
+          description: The company's own code. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+        category:
+          type: string
+        active:
+          type: boolean
+    ProductPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+          description: Items in all the pages.
+    ProductFormatInput:
+      type: object
+      required: [code, packaging, baseUnits, active]
+      properties:
+        code:
+          type: string
+          description: Unique within the product. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        packaging:
+          $ref: "#/components/schemas/Packaging"
+        baseUnits:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Single units inside one of these. Always 1 when the packaging is UNIT.
+        gtin:
+          type: string
+          description: GS1 barcode number with 8, 12, 13 or 14 digits. Stored with 14, padded with zeros.
+          example: "09520000000011"
+        active:
+          type: boolean
+    ProductFormat:
+      type: object
+      required: [id, productId, code, packaging, baseUnits, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        code:
+          type: string
+          description: Unique within the product. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        packaging:
+          $ref: "#/components/schemas/Packaging"
+        baseUnits:
+          type: integer
+          format: int32
+          description: Single units inside one of these. Always 1 when the packaging is UNIT.
+        gtin:
+          type: string
+          description: GS1 barcode number with 8, 12, 13 or 14 digits. Stored with 14, padded with zeros.
+          example: "09520000000011"
+        active:
+          type: boolean
+    SupplierInput:
+      type: object
+      required: [code, name, country, active]
+      properties:
+        code:
+          type: string
+          description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+          maxLength: 200
+          pattern: '^.*\S.*$'
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 code.
+          example: ES
+        email:
+          type: string
+          format: email
+          maxLength: 200
+        active:
+          type: boolean
+    Supplier:
+      type: object
+      required: [id, code, name, country, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 code.
+          example: ES
+        email:
+          type: string
+          format: email
+        active:
+          type: boolean
+    SupplierPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Supplier"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+          description: Items in all the pages.
+    SiteInput:
+      type: object
+      required: [code, name, type, city, country, timezone, active]
+      properties:
+        code:
+          type: string
+          description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+          maxLength: 200
+          pattern: '^.*\S.*$'
+        type:
+          $ref: "#/components/schemas/SiteType"
+        city:
+          type: string
+          maxLength: 120
+          pattern: '^.*\S.*$'
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 code.
+          example: ES
+        timezone:
+          type: string
+          description: IANA region. Fixed offsets are not accepted.
+          example: Europe/Madrid
+        active:
+          type: boolean
+    Site:
+      type: object
+      required: [id, code, name, type, city, country, timezone, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          description: Unique. Up to 40 letters, digits, hyphens or underscores. Stored in upper case.
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/SiteType"
+        city:
+          type: string
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 code.
+          example: ES
+        timezone:
+          type: string
+          description: IANA region. Fixed offsets are not accepted.
+          example: Europe/Madrid
+        active:
+          type: boolean
+    SitePage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Site"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+          description: Items in all the pages.
+    Packaging:
+      type: string
+      enum: [UNIT, BOX, PALLET]
+    SiteType:
+      type: string
+      enum: [CENTRAL_WAREHOUSE, REGIONAL_WAREHOUSE, STORE]
+    Problem:
+      type: object
+      required: [status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          description: Stable identifier of the error, such as DUPLICATE_CODE.
+        violations:
+          type: array
+          description: Only when code is INVALID_FIELDS.
+          items:
+            $ref: "#/components/schemas/Violation"
+    Violation:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string

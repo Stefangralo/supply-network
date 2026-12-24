@@ -1,57 +1,48 @@
 package com.supplynet.supplier.adapter.driving.web;
 
+import com.supplynet.api.SuppliersApi;
+import com.supplynet.api.model.SupplierDto;
+import com.supplynet.api.model.SupplierInputDto;
+import com.supplynet.api.model.SupplierPageDto;
 import com.supplynet.shared.application.PageQuery;
-import com.supplynet.shared.application.PageResult;
 import com.supplynet.supplier.application.port.driving.ManageSuppliersUseCase;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/suppliers")
 @RequiredArgsConstructor
-class SupplierController {
+class SupplierController implements SuppliersApi {
 
     private final ManageSuppliersUseCase suppliers;
+    private final SupplierWebMapper mapper;
 
-    @GetMapping
-    PageResult<SupplierResponse> list(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size) {
-        return suppliers.list(q, active, new PageQuery(page, size)).map(SupplierResponse::of);
+    @Override
+    public ResponseEntity<SupplierPageDto> listSuppliers(
+            String q, Boolean active, Integer page, Integer size) {
+        return ResponseEntity.ok(mapper.toDto(suppliers.list(q, active, new PageQuery(page, size))));
     }
 
-    @GetMapping("/{id}")
-    SupplierResponse get(@PathVariable long id) {
-        return SupplierResponse.of(suppliers.get(id));
+    @Override
+    public ResponseEntity<SupplierDto> getSupplier(Long id) {
+        return ResponseEntity.ok(mapper.toDto(suppliers.get(id)));
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    SupplierResponse create(@Valid @RequestBody SupplierRequest request) {
-        return SupplierResponse.of(suppliers.create(request.toCommand()));
+    @Override
+    public ResponseEntity<SupplierDto> createSupplier(SupplierInputDto input) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(mapper.toDto(suppliers.create(mapper.toCommand(input))));
     }
 
-    @PutMapping("/{id}")
-    SupplierResponse update(@PathVariable long id, @Valid @RequestBody SupplierRequest request) {
-        return SupplierResponse.of(suppliers.update(id, request.toCommand()));
+    @Override
+    public ResponseEntity<SupplierDto> updateSupplier(Long id, SupplierInputDto input) {
+        return ResponseEntity.ok(mapper.toDto(suppliers.update(id, mapper.toCommand(input))));
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable long id) {
+    @Override
+    public ResponseEntity<Void> deleteSupplier(Long id) {
         suppliers.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

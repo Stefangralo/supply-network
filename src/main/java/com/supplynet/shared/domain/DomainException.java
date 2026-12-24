@@ -1,6 +1,9 @@
 package com.supplynet.shared.domain;
 
+import lombok.Getter;
+
 /** Carries a stable code that clients can rely on; the message is for people. */
+@Getter
 public abstract class DomainException extends RuntimeException {
 
     private final String code;
@@ -8,9 +11,5 @@ public abstract class DomainException extends RuntimeException {
     protected DomainException(String code, String message) {
         super(message);
         this.code = code;
-    }
-
-    public String code() {
-        return code;
     }
 }

@@ -6,6 +6,8 @@ Supply lanes between suppliers and sites, calendars and conversion between forma
 
 ## API
 
+The contract is [`api/openapi.yaml`](api/openapi.yaml). The build generates the controller interfaces and the DTOs from it, so changes to the API start there.
+
 | Resource | Path | Notes |
 |---|---|---|
 | Products | `/api/products` | Identified by SKU, the company's own code |
@@ -56,9 +58,10 @@ application                   use cases
   port/driven                 what it needs from outside
 adapter/driving/web           REST controllers
 adapter/driven/persistence    JPA
+mapping                       conversions that both adapters share
 ```
 
-`ArchitectureTest` fails if a dependency points outwards. Flyway owns the schema (`src/main/resources/db/migration`); Hibernate only validates it.
+MapStruct converts between DTOs, domain objects and entities. `ArchitectureTest` fails if a dependency points outwards. Flyway owns the schema (`src/main/resources/db/migration`); Hibernate only validates it.
 
 ## License
 

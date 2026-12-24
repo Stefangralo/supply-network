@@ -11,6 +11,9 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  jackson:
+    # Optional fields without a value are left out.
+    default-property-inclusion: non_null
 
 server:
   port: ${PORT:8080}

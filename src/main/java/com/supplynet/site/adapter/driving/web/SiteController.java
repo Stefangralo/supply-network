@@ -1,59 +1,49 @@
 package com.supplynet.site.adapter.driving.web;
 
+import com.supplynet.api.SitesApi;
+import com.supplynet.api.model.SiteDto;
+import com.supplynet.api.model.SiteInputDto;
+import com.supplynet.api.model.SitePageDto;
+import com.supplynet.api.model.SiteTypeDto;
 import com.supplynet.shared.application.PageQuery;
-import com.supplynet.shared.application.PageResult;
 import com.supplynet.site.application.port.driving.ManageSitesUseCase;
-import com.supplynet.site.domain.SiteType;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/sites")
 @RequiredArgsConstructor
-class SiteController {
+class SiteController implements SitesApi {
 
     private final ManageSitesUseCase sites;
+    private final SiteWebMapper mapper;
 
-    @GetMapping
-    PageResult<SiteResponse> list(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) SiteType type,
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size) {
-        return sites.list(q, type, active, new PageQuery(page, size)).map(SiteResponse::of);
+    @Override
+    public ResponseEntity<SitePageDto> listSites(
+            String q, SiteTypeDto type, Boolean active, Integer page, Integer size) {
+        return ResponseEntity.ok(mapper.toDto(sites.list(q, mapper.toDomain(type), active, new PageQuery(page, size))));
     }
 
-    @GetMapping("/{id}")
-    SiteResponse get(@PathVariable long id) {
-        return SiteResponse.of(sites.get(id));
+    @Override
+    public ResponseEntity<SiteDto> getSite(Long id) {
+        return ResponseEntity.ok(mapper.toDto(sites.get(id)));
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    SiteResponse create(@Valid @RequestBody SiteRequest request) {
-        return SiteResponse.of(sites.create(request.toCommand()));
+    @Override
+    public ResponseEntity<SiteDto> createSite(SiteInputDto input) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(mapper.toDto(sites.create(mapper.toCommand(input))));
     }
 
-    @PutMapping("/{id}")
-    SiteResponse update(@PathVariable long id, @Valid @RequestBody SiteRequest request) {
-        return SiteResponse.of(sites.update(id, request.toCommand()));
+    @Override
+    public ResponseEntity<SiteDto> updateSite(Long id, SiteInputDto input) {
+        return ResponseEntity.ok(mapper.toDto(sites.update(id, mapper.toCommand(input))));
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable long id) {
+    @Override
+    public ResponseEntity<Void> deleteSite(Long id) {
         sites.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
