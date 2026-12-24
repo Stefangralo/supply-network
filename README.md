@@ -59,3 +59,7 @@ adapter/driven/persistence    JPA
 ```
 
 `ArchitectureTest` fails if a dependency points outwards. Flyway owns the schema (`src/main/resources/db/migration`); Hibernate only validates it.
+
+## License
+
+[MIT](LICENSE)
